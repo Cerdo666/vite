@@ -76,6 +76,11 @@ def ensure_doctor_exists(client, username: str, name: str, specialty: str):
 # CREATION OF USERS FOR TESTING
 # -------------------------------------------------------------------
 USERS = [
+    {"username": "jose", "password": "pass123", "role": "patient"},
+    {"username": "mercedes", "password": "pass123", "role": "patient"},
+    {"username": "roser", "password": "pass123", "role": "patient"},
+    {"username": "david", "password": "pass123", "role": "patient"},
+    {"username": "clara", "password": "pass123", "role": "patient"},
     {"username": "test_patient", "password": "pass123", "role": "patient"},
     {"username": "test_doctor", "password": "pass123", "role": "doctor"},
     {"username": "test_admin", "password": "pass123", "role": "admin"},
@@ -122,7 +127,9 @@ def setup_patients(client, setup_tokens):
     headers = {"Authorization": f"Bearer {tokens['admin']}"}
 
     patients = [
-        {"username": "diagpatient", "name": "Diag Patient", "birthDate": "1990-01-01"},
+        {"username": "clara", "name": "Diag Clara", "birthDate": "1988-01-01"},
+        {"username": "roser", "name": "Diag Roser", "birthDate": "1987-01-01"},
+        {"username": "david", "name": "Diag David", "birthDate": "1981-01-01"},
         {"username": "apptpatient", "name": "Appt Patient", "birthDate": "1990-01-01"},
         {"username": "filepatient", "name": "File Patient", "birthDate": "1990-01-01"},
         {"username": "filepatient2", "name": "File Patient 2", "birthDate": "1990-01-01"}

@@ -75,7 +75,6 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> UserToken:
         )
     return user
 
-
 # -------------------------------
 # ROLE DEPENDENCY
 # -------------------------------
@@ -189,6 +188,26 @@ async def read_users_me(current_user: UserToken = Depends(get_current_user)):
     return current_user
 
 
+# -------------------------------
+# ALL USERS
+# -------------------------------
+@clinic_router.get("/users", response_model=List[UserToken], dependencies=[Depends(require_role(["admin"]))])
+async def list_all_users(pool: asyncpg.Pool = Depends(get_postgres)):
+    """
+    Permet a un admin veure tots els usuaris (username i rol).
+    """
+    query = "SELECT username, role FROM users ORDER BY username"
+
+    try:
+        async with pool.acquire() as conn:
+            rows = await conn.fetch(query)
+        return [UserToken(username=r["username"], role=r["role"]) for r in rows]
+
+    except Exception as e:
+        logger.error(f"Error fetching users: {e}")
+        raise HTTPException(status_code=500, detail="Error fetching users")
+
+
 # =====================================================================
 #                               PATIENTS
 # =====================================================================
@@ -232,7 +251,8 @@ async def create_patient(
         raise HTTPException(status_code=500, detail="Internal error creating patient")
 
 
-@clinic_router.get("/patients", response_model=List[Patient], dependencies=[Depends(require_role(["admin", "doctor", "patient"]))])
+# El pacient no té perquè veure res dels altres pacients: require_role(["admin", "doctor"]
+@clinic_router.get("/patients", response_model=List[Patient], dependencies=[Depends(require_role(["admin", "doctor"]))])
 async def list_patients(
     db_pool: asyncpg.Pool = Depends(get_postgres),
 ) -> List[Patient]:

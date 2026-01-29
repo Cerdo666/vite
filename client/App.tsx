@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import UserInfo from "./pages/protected/UserInfo";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Menu from "./components/Menu";
+import PatientForm from "./pages/protected/PatientForm";
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
 
           <Route element={<ProtectedRoute />}>
             <Route path="/user" element={<UserInfo />} />
+            <Route path="/patient" element={<PatientForm />} />
           </Route>
         </Routes>
       </main>

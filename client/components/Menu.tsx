@@ -30,6 +30,7 @@ export default function Menu() {
             <Nav.Link as={Link} to="/">Home</Nav.Link>
             <Nav.Link as={Link} to="/about">About Us</Nav.Link>
             {loggedIn && <Nav.Link as={Link} to="/user">My Info</Nav.Link>}
+            {loggedIn && <Nav.Link as={Link} to="/patient">Patient Info</Nav.Link>}
           </Nav>
           <Nav>
             {!loggedIn && <Nav.Link as={Link} to="/login">Login</Nav.Link>}

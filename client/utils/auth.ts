@@ -4,11 +4,15 @@ export const setToken = (token: string) => localStorage.setItem("access_token", 
 export const removeToken = () => localStorage.removeItem("access_token");
 
 // Fetcher per SWR o fetch simple amb JWT
-export const authFetcher = <T>(url: string): Promise<T> => {
+export const authFetcher = <T>(url: string, options?: RequestInit): Promise<T> => {
   const token = getToken();
   if (!token) throw new Error("Not authenticated");
   return fetch(url, {
-    headers: { Authorization: `Bearer ${token}` },
+    ...options,
+    headers: {
+      ...options?.headers,
+      Authorization: `Bearer ${token}`,
+    },
   }).then(res => {
     if (!res.ok) throw new Error("Error fetching data");
     return res.json() as Promise<T>;

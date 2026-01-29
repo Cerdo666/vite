@@ -42,30 +42,42 @@ export default function Login() {
   return (
     <div className="max-w-md mx-auto mt-10 p-4 border rounded shadow">
       <h2 className="text-xl mb-4 text-center">Login</h2>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-        <input
-          className="border p-2 rounded"
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          className="border p-2 rounded"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <button
-          className="bg-blue-600 text-white p-2 rounded"
-          type="submit"
-          disabled={loading}
-        >
-          {loading ? "Logging in..." : "Login"}
+      <form onSubmit={handleSubmit} className="container mt-5 p-4 bg-white rounded shadow"
+        style={{ maxWidth: "400px" }}>
+          {error && <p className="text-danger mt-2">{error}</p>}
+        <div className="mb-3">
+          <label htmlFor="username" className="form-label font-weight-bold">
+            Usuari
+          </label>
+          <input
+            type="text"
+            className="form-control"
+            id="username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            required
+            minLength={3}
+          />
+        </div>
+        <div className="mb-3">
+          <label htmlFor="password" className="form-label font-weight-bold">
+            Contrasenya
+          </label>
+          <input
+            type="password"
+            className="form-control"
+            id="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={6}
+          />
+        </div>
+        <button  type="submit"
+          className="btn btn-success w-100"
+          disabled={loading}>
+          {loading ? "Entrant…" : "Iniciar sessió"}
         </button>
-        {error && <p className="text-red-600 mt-2">{error}</p>}
       </form>
     </div>
   );
