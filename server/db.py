@@ -329,6 +329,7 @@ async def init_db(pool: asyncpg.Pool) -> None:
             # Create test users
             test_users = [
                 ("test_patient", "pass123", "patient"),
+                ("test_patient2", "pass1234", "patient"),
                 ("test_doctor", "pass123", "doctor"),
                 ("test_admin", "pass123", "admin"),
             ]
@@ -342,6 +343,29 @@ async def init_db(pool: asyncpg.Pool) -> None:
                     """,
                     username, hashed, role
                 )
+            
+            # ==================== CREAR PACIENTES ASOCIADOS A LOS USUARIOS ====================
+            test_patients = [
+                ("test_patient", "Miquel", "1982-11-01"),
+                ("test_patient2", "Maria", "1989-11-01"),
+                ("diagpatient", "Diag Patient", "1990-01-01"),
+                ("apptpatient", "Appt Patient", "1990-01-01"),
+                ("filepatient", "File Patient", "1990-01-01"),
+                ("filepatient2", "File Patient 2", "1990-01-01"),
+            ]
+            for username, name, birth_date_str in test_patients:
+                # Convertimos el string a objeto date
+                from datetime import date
+                birth_date = date.fromisoformat(birth_date_str)
+
+                await conn.execute(
+                    """
+                    INSERT INTO patients (username, name, birthDate)
+                    VALUES ($1, $2, $3)
+                    ON CONFLICT (username) DO NOTHING
+                    """,
+                    username, name, birth_date
+                ) 
 
         logger.info("Clinical database initialized successfully.")
 

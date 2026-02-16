@@ -1,153 +1,41 @@
-# Python - Vite
+# DAWBIO2 - A3 Gestió d'APIs (DWEC)
 
-This project corresponds to the activity: https://xtec.dev/python/vite/
+Projecte client React + Vite que es connecta a l'API FastAPI del repositori base:  
+https://gitlab.com/xtec/python/vite
 
-### TODO run app directly
+**Nom i cognoms:** Luis Cazorla  
+**Grup:** DAWBIO2  
+**Professor:** Miquel Àngel Amorós
 
-A Docker image of the application is available on GitLab:
-https://gitlab.com/xtec/python/vite/container_registry
+## Funcionalitats implementades
 
-You can run the app directly with Docker:
+- Rol visitant: mapa de centres mèdics amb Pigeon Maps (ruta principal /)
+- Autenticació JWT + control d'accessos per rol (patient, doctor, admin)
+- Pàgina de benvinguda + logout per usuaris loguejats
+- Rol patient: formulari d'edició de dades pròpies amb validacions completes (yup + react-hook-form)
+- Rol admin/doctor: llistat de pacients amb cerca, ordenació per nom (A-Z), crear/editar/eliminar pacients
+- UX fluida amb missatges clars d'èxit/error i estils Bootstrap
 
-```sh
-docker run --rm -p 80:80 registry.gitlab.com/xtec/python/vite
-```
+## Usuaris de prova (creats automàticament pel backend)
 
-## Develop
+- test_patient / pass123 → rol patient
+- test_patient2 / pass1234 → rol patient
+- test_doctor / pass123 → rol doctor
+- test_admin / pass123 → rol admin
 
-El repte és arrencar aquest projecte, que connecta el front-end de React (vite) amb el back-end (Python, FastAPI, PostgreSQL):
+## Pacients de prova creats a la base de dades (JSON)
 
-### 1. Pots clonar-lo al teu repositori.
-
-```sh
-git clone https://gitlab.com/xtec/python/vite/
-```
-
-Obre el projecte amb VSCODE:
-
-```sh
-code .
-```
-
-### 2. Arrenca el projecte amb wsl des de VSCode
-
-https://xtec.dev/windows/wsl
-
->< WSL UBUNTU
-
-### 3. Instal·lar Docker dins d'wsl si no el teniu.
-
-```sh
-curl -L sh.xtec.dev/docker.sh | sh
-```
-
-Font (no cal)
-    https://onthedock.github.io/post/170410-docker-engine_vs_docker.io/
-
-Recomanem extensió Docker per VSCode. 
-
-https://gitlab.com/xtec/python/vite/-/blob/main/README.md?ref_type=heads
-
----
-
-### 4. Usar docker per a tenir una BBDD en PostgreSQL
-
-```sh
-docker run -d --name postgres --restart=always -p 5432:5432 -e POSTGRES_PASSWORD=password -e POSTGRES_USER=postgres postgres:18
-```
-
-Observació! Si ja teniu un contenidor que es diu postgres, renombreu-lo a postgres2 o pareu-lo i esborreu-lo.
-
-Caldrà reiniciar Code i wsl.
+```json
+[
+  {"username": "test_patient", "name": "Miquel", "birthDate": "1982-11-01"},
+  {"username": "test_patient2", "name": "Maria", "birthDate": "1989-11-01"},
+  {"username": "diagpatient", "name": "Diag Patient", "birthDate": "1990-01-01"},
+  {"username": "apptpatient", "name": "Appt Patient", "birthDate": "1990-01-01"},
+  {"username": "filepatient", "name": "File Patient", "birthDate": "1990-01-01"},
+  {"username": "filepatient2", "name": "File Patient 2", "birthDate": "1990-01-01"}
+]
 
 
-Hauriem de provar la base de dades, tal i com vau veure:
-    https://xtec.dev/data/postgres/basic
-    
-Als fitxers .env i a .gitlab.ci hi ha el nom i les credencials de la base de dades:
-
-  POSTGRES_DB: clinic_db
-
-#### Crea la base de dades
-
-Recordeu que per accedir a Postgres heu d'entrar dins del contenidor:
-    
-```sh
-docker exec -it postgres bash
-psql -U postgres
-```
-
-Dins de Postgres ja pots crear la base de dades:
-
-```sql
-CREATE DATABASE clinic_db;
-```
-
-Sortiu de Postgresql i del contenidor.
-
----
-
-### 5. Instal·lar deno
-
-- https://docs.deno.com/runtime/getting_started/installation/
-
-```sh
-   sudo apt update
-   sudo apt install unzip -y
-   curl -fsSL https://deno.land/install.sh | sh
-```
-
-   Caldrà reiniciar Code i wsl
-
-Si trobem passos adicionals necessaris ho actualitzarem al readme.md
-
----
-
-### 6. Executar deno per muntar el server (Python)
-
-Primer, instal·la uv:
-
-```sh
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-
-Ara si, arrenca el server:
-
-```sh
-deno task server
-```
-
-I prova la API creada al navegador:
-
-- http://localhost:8080/docs
-
----
-
-### 7. Client
-
-Install client dependencies:
-    
-```sh
-deno install --allow-scripts=npm:@swc/core
-```
-
-Start the Vite development server:
-
-```sh 
- deno task client
-```
-
-## TODO - Docker image
-
-You can build a Docker image named app:
-
-```sh
-docker build --tag app .
-docker run -p 80:80 app
-```
-
-You can also start a shell inside the container for debugging:
-
-```sh
-$ docker run --rm -it app /bin/sh
-```
+## Ejecutar con:
+deno task server   # Backend
+deno task client   # Frontend

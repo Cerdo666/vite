@@ -57,12 +57,12 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 # -------------------------------------------------------------------
 # 2) JWT CREATION
 # -------------------------------------------------------------------
-def create_access_token(data: dict, expires_minutes: int = 60) -> str:
+def create_access_token(data: dict, expires_minutes: int = 1440) -> str:
     """
     Create a JWT access token with expiration.
 
     Args:
-        data (dict): Data to encode in the token (typically {'sub': username, 'role': role}).
+        data (dict): Data to encode in the token (typically {'sub': username, 'role': role}).I
         expires_minutes (int, optional): Expiration time in minutes. Defaults to 60.
 
     Returns:

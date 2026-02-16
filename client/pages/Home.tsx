@@ -1,39 +1,33 @@
-import useSWR from 'swr'
-import xtecLogo from '../assets/xtec.svg'
-
-function Time() {
-  const fetcher = (arg: any, ...args: any) =>
-    fetch(arg, ...args).then((res) => res.json());
-
-  const { data, error, isValidating } = useSWR("/api/time", fetcher, {
-    refreshInterval: 1000, // actualitza cada segon
-  });
-
-  if (error)
-    return (
-      <p className="text-center text-danger m-5 text-4xl">
-        Error fetching time: {error.message || error.toString()}
-      </p>
-    );
-
-  if (isValidating)
-    return <p className="text-center text-warning m-5 fs-4">Loading ...</p>;
-
-  return (
-    <p className="text-center mt-5 text-xl">
-      The current time is {data?.time}.
-    </p>
-  );
-}
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { getCurrentUser, removeToken } from '../utils/auth';
+import xtecLogo from '../assets/xtec.svg';
 
 export default function Home() {
+  const [user, setUser] = useState<{ username: string; role: string } | null>(null);
+  const navigate = useNavigate();
 
-  return <div>
-    <p className="">
-      <a href="https://xtec.dev" target="_blank">
-        <img src={xtecLogo} width="10%" height="10%" className="text-center rounded h-12 object-contain" alt="xtec.dev Logo" />
-      </a>
-    </p>
-    <Time />
-  </div>
+  useEffect(() => {
+    async function loadUser() {
+      const data = await getCurrentUser();
+      setUser(data);
+    }
+    loadUser();
+  }, []);
+
+  const handleLogout = () => {
+    removeToken();
+    navigate('/login');
+  };
+
+  if (!user) return <p className="text-center mt-5">Loading...</p>;
+
+  return (
+    <div className="container text-center mt-5">
+      <img src={xtecLogo} alt="xtec.dev Logo" className="mb-4" width="100" />
+      <h1>Benvingut, {user.username}!</h1>
+      <p>El teu rol: {user.role}</p>
+      <button onClick={handleLogout} className="btn btn-danger mt-3">Logout</button>
+    </div>
+  );
 }

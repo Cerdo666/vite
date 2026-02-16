@@ -1,107 +1,88 @@
 import { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
 import { getToken, authFetcher } from "../../utils/auth";
+import { Alert } from "react-bootstrap";
 
-interface UserToken {
-  username: string;
-  role: string;
-}
-
-interface Patient {
-  username: string;
-  name: string;
-  birthdate: string; // ISO string
-}
+const schema = yup.object({
+  name: yup.string().required("El nom és obligatori").max(100),
+  birthdate: yup.string().required("La data és obligatòria"),
+});
 
 export default function PatientForm() {
-  const [token] = useState<string | null>(getToken());
-  const [patient, setPatient] = useState<Patient | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [token] = useState(getToken());
+  const [patient, setPatient] = useState<any>(null);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
+
+  const { register, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm({
+    resolver: yupResolver(schema),
+  });
 
   useEffect(() => {
     if (!token) return;
 
-    authFetcher<UserToken>("/api/users/me")
+    authFetcher<{ username: string; role: string }>("/api/users/me")
       .then(user => {
-        if (user.role !== "patient") {
-          throw new Error("Aquest usuari no és un pacient");
-        }
-        return authFetcher<Patient>(`/api/patients/${user.username}`);
+        if (user.role !== "patient") throw new Error("Només els pacients poden editar les seves dades");
+        return authFetcher(`/api/patients/${user.username}`);
       })
-      .then(data => {
-        // Convertim birthDate a YYYY-MM-DD
-        const dateOnly = data.birthdate.split("T")[0];
-        setPatient({ ...data, birthdate: dateOnly });
+      .then((data: any) => {
+        setPatient(data);
+        setValue("name", data.name);
+        setValue("birthdate", data.birthdate.split("T")[0]);
       })
-      .catch(err => setError(err.message));
-  }, [token]);
+      .catch(err => setApiError(err.message || "No s'han pogut carregar les dades"));
+  }, [token, setValue]);
 
-  const handleChange = (field: keyof Patient, value: string) => {
-    if (!patient) return;
-    setPatient({ ...patient, [field]: value });
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!patient) return;
-
-    setLoading(true);
+  const onSubmit = async (data: any) => {
     try {
       await authFetcher(`/api/patients/${patient.username}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: patient.name,
-          birthDate: patient.birthDate,
+          name: data.name,
+          birthDate: data.birthdate,   
         }),
       });
-      alert("✅ Dades del pacient actualitzades amb èxit!");
+      setSuccess(true);
+      setApiError(null);
     } catch (err: any) {
-      alert("❌ Error actualitzant les dades: " + err.message);
-    } finally {
-      setLoading(false);
+      setApiError(err.message || "Error al actualitzar les dades");
     }
   };
 
-  if (!token) return <p className="text-red-600">⛔ No estàs autenticat</p>;
-  if (error) return <p className="text-red-600">{error}</p>;
-  if (!patient) return <p>Loading...</p>;
+  if (apiError) return <Alert variant="danger" className="mt-5 text-center">{apiError}</Alert>;
+  if (!patient) return <div className="text-center mt-5">Carregant dades del pacient...</div>;
 
   return (
-    <div className="max-w-xl mx-auto mt-10 p-4 border rounded shadow">
-      <h2 className="text-xl mb-4 text-center">Editar dades del pacient</h2>
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="flex flex-col">
-          <label className="mb-1 font-semibold">Nom:</label>
-          <input
-            type="text"
-            value={patient.name}
-            onChange={e => handleChange("name", e.target.value)}
-            className="border p-2 rounded w-full"
-          />
+    <div className="container mt-5" style={{ maxWidth: "500px" }}>
+      <div className="card shadow">
+        <div className="card-header bg-primary text-white text-center">
+          <h4>Editar les meves dades</h4>
         </div>
+        <div className="card-body">
+          {success && <Alert variant="success">Dades actualitzades correctament!</Alert>}
 
-        <div className="flex flex-col">
-          <label className="mb-1 font-semibold">Data de naixement:</label>
-          <input
-            type="date"
-            value={patient.birthdate}
-            onChange={e => handleChange("birthdate", e.target.value)}
-            className="border p-2 rounded w-full"
-          />
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <div className="mb-3">
+              <label className="form-label">Nom complet</label>
+              <input {...register("name")} className="form-control" />
+              {errors.name && <small className="text-danger">{errors.name.message}</small>}
+            </div>
+
+            <div className="mb-3">
+              <label className="form-label">Data de naixement</label>
+              <input type="date" {...register("birthdate")} className="form-control" />
+              {errors.birthdate && <small className="text-danger">{errors.birthdate.message}</small>}
+            </div>
+
+            <button type="submit" className="btn btn-success w-100" disabled={isSubmitting}>
+              {isSubmitting ? "Actualitzant..." : "Actualitzar dades"}
+            </button>
+          </form>
         </div>
-
-        <button
-          type="submit"
-          className={`px-4 py-2 rounded text-gren w-full ${
-            loading ? "bg-green-300 cursor-not-allowed" : "bg-green-600 hover:bg-green-700"
-          }`}
-          disabled={loading}
-        >
-          {loading ? "Actualitzant..." : "Actualitzar"}
-        </button>
-      </form>
+      </div>
     </div>
   );
 }

@@ -1,11 +1,13 @@
 import { Routes, Route } from "react-router-dom";
-import Home from "./pages/Home";
+import MapPage from "./pages/Map";           // Mapa público (visitor)
 import AboutUs from "./pages/AboutUs";
 import Login from "./pages/Login";
+import Home from "./pages/Home";             // Bienvenida protegida
 import UserInfo from "./pages/protected/UserInfo";
+import PatientForm from "./pages/protected/PatientForm";
+import PatientsList from "./pages/protected/PatientsList"; // Nueva: lista pacientes
 import ProtectedRoute from "./components/ProtectedRoute";
 import Menu from "./components/Menu";
-import PatientForm from "./pages/protected/PatientForm";
 
 export default function App() {
   return (
@@ -14,13 +16,17 @@ export default function App() {
 
       <main className="flex-grow-1">
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
+          {/* Rutas públicas */}
+          <Route path="/" element={<MapPage />} />          // Mapa como home principal
           <Route path="/about" element={<AboutUs />} />
+          <Route path="/login" element={<Login />} />
 
+          {/* Rutas protegidas */}
           <Route element={<ProtectedRoute />}>
-            <Route path="/user" element={<UserInfo />} />
-            <Route path="/patient" element={<PatientForm />} />
+            <Route path="/home" element={<Home />} />       // Bienvenida con logout
+            <Route path="/user" element={<UserInfo />} />   // Info token (opcional)
+            <Route path="/patient" element={<PatientForm />} />  // Edición paciente
+            <Route path="/patients" element={<PatientsList />} />  // Lista/CRUD pacientes
           </Route>
         </Routes>
       </main>

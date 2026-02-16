@@ -25,26 +25,22 @@ export default function Login() {
         body: formData,
       });
 
-      if (!res.ok) throw new Error("Invalid credentials");
+      if (!res.ok) throw new Error("Credenciales inválidas");
       const data = await res.json();
       setToken(data.access_token);
-      window.dispatchEvent(new Event("storage")); // NOTIFICA Menu del canvi
-      navigate("/user"); // redirigeix a User
-      setToken(data.access_token);
+      window.dispatchEvent(new Event("storage")); // Notifica al menú
+      navigate("/home"); // Redirige a bienvenida
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'An error occurred';
-      setError(message);
+      setError((err as Error).message);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="max-w-md mx-auto mt-10 p-4 border rounded shadow">
-      <h2 className="text-xl mb-4 text-center">Login</h2>
-      <form onSubmit={handleSubmit} className="container mt-5 p-4 bg-white rounded shadow"
-        style={{ maxWidth: "400px" }}>
-          {error && <p className="text-danger mt-2">{error}</p>}
+    <div className="container mt-5 p-4 bg-white rounded shadow" style={{ maxWidth: "400px" }}>
+      <form onSubmit={handleSubmit}>
+        {error && <p className="text-danger mb-3">{error}</p>}
         <div className="mb-3">
           <label htmlFor="username" className="form-label font-weight-bold">
             Usuari
@@ -73,9 +69,7 @@ export default function Login() {
             minLength={6}
           />
         </div>
-        <button  type="submit"
-          className="btn btn-success w-100"
-          disabled={loading}>
+        <button type="submit" className="btn btn-success w-100" disabled={loading}>
           {loading ? "Entrant…" : "Iniciar sessió"}
         </button>
       </form>
